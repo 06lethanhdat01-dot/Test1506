@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lịch Trình Cuộc Sống Định Kỳ - Routine Tracker</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* CSS Reset & Variables */
+        :root {
+            --primary: #4ade80; /* Màu xanh lá hiện đại */
+            --warning: #fbbf24; /* Màu cam cảnh báo */
+            --danger: #f87171;  /* Màu đỏ quá hạn */
+            --bg-gradient: linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%);
+            --glass-bg: rgba(255, 255, 255, 0.05);
+            --glass-border: rgba(255, 255, 255, 0.1);
+            --text-main: #f8fafc;
+            --text-muted: #cbd5e1;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            background: var(--bg-gradient);
+            color: var(--text-main);
+            min-height: 100vh;
+            padding: 2rem 1rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        /* Glassmorphism Panel chung */
+        .glass-panel {
+            background: var(--glass-bg);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--glass-border);
+            border-radius: 16px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1000px;
+        }
+
+        /* Header */
+        header {
+            text-align: center;
+            margin-bottom: 2.5rem;
+        }
+        header h1 {
+            font-size: 2.2rem;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+            margin-bottom: 0.5rem;
+            background: linear-gradient(to right, #4ade80, #3b82f6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        header p {
+            color: var(--text-muted);
+            font-size: 1rem;
+        }
+
+        /* Form nhập liệu */
+        .form-container {
+            padding: 2rem;
+            margin-bottom: 2rem;
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr auto;
+            gap: 1rem;
+            align-items: end;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .input-group label {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+
+        input {
+            width: 100%;
+            background: rgba(0, 0, 0, 0.2);
+            border: 1px solid var(--glass-border);
+            color: var(--text-main);
+            padding: 0.8rem 1rem;
+            border-radius: 8px;
+            font-size: 1rem;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+        input:focus {
+            border-color: #3b82f6;
+            box-shadow: 0 0 10px rgba(59, 130, 246, 0.3);
+        }
+        /* Fix icon lịch trên Chrome darkmode */
+        input[type="date"]::-webkit-calendar-picker-indicator {
+            filter: invert(1);
+            cursor: pointer;
+        }
+
+        button {
+            cursor: pointer;
+            border: none;
+            padding: 0.8rem 1.5rem;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #3b82f6, #2563eb);
+            color: white;
+            height: 45px;
+        }
+        .btn-primary:hover {
+            background: linear-gradient(135deg, #2563eb, #1d4ed8);
+            transform: translateY(-2px);
+        }
+
+        /* Lưới thẻ (Card Grid) */
+        .grid-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .task-card {
+            padding: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1.2rem;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        .task-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.4);
+        }
+
+        /* Các thành phần trong Card */
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+        }
+        .task-name {
+            font-size: 1.2rem;
+            font-weight: 600;
+            line-height: 1.4;
+        }
+        .card-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+        .btn-icon {
+            background: rgba(255, 255, 255, 0.1);
+            color: var(--text-muted);
+            border-radius: 6px;
+            padding: 0.4rem;
+            font-size: 0.9rem;
+        }
+        .btn-icon:hover {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+        }
+        .btn-delete:hover {
+            background: var(--danger);
+        }
+
+        .task-info {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            display: flex;
+            flex-direction: column;
+            gap: 0.3rem;
+        }
+
+        /* Status Badge */
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            padding: 0.4rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            width: fit-content;
+        }
+        .status-safe { background: rgba(74, 222, 128, 0.2); color: var(--primary); }
+        .status-warning { background: rgba(251, 191, 36, 0.2); color: var(--warning); }
+        .status-danger { background: rgba(248, 113, 113, 0.2); color: var(--danger); animation: pulse 2s infinite; }
+
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(248, 113, 113, 0.4); }
+            70% { box-shadow: 0 0 0 6px rgba(248, 113, 113, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(248, 113, 113, 0); }
+        }
+
+        /* Progress Bar */
+        .progress-container {
+            width: 100%;
+            height: 8px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 4px;
+            overflow: hidden;
+            margin-top: auto;
+        }
+        .progress-bar {
+            height: 100%;
+            border-radius: 4px;
+            transition: width 0.5s ease-in-out, background-color 0.5s ease;
+        }
+
+        /* Nút Reset (Done) */
+        .btn-done {
+            width: 100%;
+            background: rgba(255, 255, 255, 0.08);
+            color: var(--text-main);
+            border: 1px solid var(--glass-border);
+            padding: 0.7rem;
+            margin-top: 0.5rem;
+        }
+        .btn-done:hover {
+            background: rgba(74, 222, 128, 0.2);
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .form-container {
+                grid-template-columns: 1fr;
+            }
+            .btn-primary {
+                margin-top: 0.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <header>
+            <h1><i class="fa-solid fa-infinity"></i> Lịch Trình Cuộc Sống</h1>
+            <p>Hệ thống quản lý chu kỳ - Tự động hóa sự tập trung</p>
+        </header>
+
+        <form id="taskForm" class="glass-panel form-container">
+            <input type="hidden" id="taskId">
+            
+            <div class="input-group">
+                <label for="taskName">Tên Công Việc (vd: Thay dầu xe, Cắt tóc...)</label>
+                <input type="text" id="taskName" required placeholder="Nhập tên công việc...">
+            </div>
+            
+            <div class="input-group">
+                <label for="lastDone">Ngày thực hiện gần nhất</label>
+                <input type="date" id="lastDone" required>
+            </div>
+            
+            <div class="input-group">
+                <label for="cycleDays">Chu kỳ (Số ngày)</label>
+                <input type="number" id="cycleDays" min="1" required placeholder="Vd: 30">
+            </div>
+
+            <button type="submit" class="btn-primary" id="submitBtn">
+                <i class="fa-solid fa-plus"></i> Thêm
+            </button>
+        </form>
+
+        <div class="grid-container" id="tasksGrid">
+            </div>
+    </div>
+
+    <script>
+        // --- 1. BIẾN TOÀN CỤC & KHỞI TẠO DỮ LIỆU ---
+        // Lấy dữ liệu từ localStorage, nếu chưa có thì mảng rỗng
+        let tasks = JSON.parse(localStorage.getItem('routineTasks')) || [];
+
+        // Tham chiếu DOM
+        const form = document.getElementById('taskForm');
+        const tasksGrid = document.getElementById('tasksGrid');
+        const submitBtn = document.getElementById('submitBtn');
+
+        // Hàm tiện ích: Lấy ngày hiện tại chuẩn YYYY-MM-DD theo giờ địa phương
+        const getTodayString = () => {
+            const date = new Date();
+            // Điều chỉnh timezone offset để tránh lỗi lệch ngày do giờ GMT
+            const tzOffset = date.getTimezoneOffset() * 60000;
+            return (new Date(date - tzOffset)).toISOString().split('T')[0];
+        };
+
+        // Gán ngày mặc định cho ô Input là hôm nay
+        document.getElementById('lastDone').value = getTodayString();
+
+        // --- 2. LOGIC TÍNH TOÁN & HIỂN THỊ (RENDER) ---
+        function renderTasks() {
+            tasksGrid.innerHTML = '';
+            
+            // Lấy thời điểm hôm nay lúc 00:00:00 để so sánh chính xác số ngày
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+
+            // Sắp xếp: Ưu tiên Quá hạn -> Sắp đến hạn -> An toàn
+            const sortedTasks = [...tasks].sort((a, b) => {
+                const getRemaining = (task) => {
+                    const lastD = new Date(task.lastDone);
+                    lastD.setHours(0, 0, 0, 0);
+                    const passed = Math.floor((today - lastD) / (1000 * 60 * 60 * 24));
+                    return task.cycle - passed;
+                };
+                return getRemaining(a) - getRemaining(b);
+            });
+
+            sortedTasks.forEach(task => {
+                // Xử lý Logic thời gian
+                const lastDoneDate = new Date(task.lastDone);
+                lastDoneDate.setHours(0, 0, 0, 0);
+                
+                // Tính số ngày đã trôi qua
+                const daysPassed = Math.floor((today - lastDoneDate) / (1000 * 60 * 60 * 24));
+                // Tính số ngày còn lại đến hạn
+                const daysRemaining = task.cycle - daysPassed;
+
+                // Cấu hình Phân loại & Cảnh báo
+                let statusClass = '';
+                let statusIcon = '';
+                let statusText = '';
+                let progressColor = '';
+                
+                // Tính % thanh tiến độ (Max là 100%)
+                let progressPercent = (daysPassed / task.cycle) * 100;
+                progressPercent = Math.max(0, Math.min(100, progressPercent));
+
+                if (daysRemaining < 0) {
+                    // Quá hạn
+                    statusClass = 'status-danger';
+                    statusIcon = '<i class="fa-solid fa-triangle-exclamation"></i>';
+                    statusText = `Quá hạn ${Math.abs(daysRemaining)} ngày`;
+                    progressColor = 'var(--danger)';
+                    progressPercent = 100;
+                } else if (daysRemaining <= 3) {
+                    // Sắp đến hạn
+                    statusClass = 'status-warning';
+                    statusIcon = '<i class="fa-regular fa-clock"></i>';
+                    statusText = daysRemaining === 0 ? 'Đến hạn Hôm Nay!' : `Còn ${daysRemaining} ngày nữa`;
+                    progressColor = 'var(--warning)';
+                } else {
+                    // An toàn
+                    statusClass = 'status-safe';
+                    statusIcon = '<i class="fa-solid fa-shield-check"></i>';
+                    statusText = `An toàn (Còn ${daysRemaining} ngày)`;
+                    progressColor = 'var(--primary)';
+                }
+
+                // Chuyển đổi định dạng ngày hiển thị (DD/MM/YYYY)
+                const displayDate = task.lastDone.split('-').reverse().join('/');
+
+                // Tạo thẻ Card HTML
+                const card = document.createElement('div');
+                card.className = 'glass-panel task-card';
+                card.innerHTML = `
+                    <div class="card-header">
+                        <h3 class="task-name">${task.name}</h3>
+                        <div class="card-actions">
+                            <button class="btn-icon" onclick="editTask('${task.id}')" title="Sửa"><i class="fa-solid fa-pen"></i></button>
+                            <button class="btn-icon btn-delete" onclick="deleteTask('${task.id}')" title="Xóa"><i class="fa-solid fa-trash"></i></button>
+                        </div>
+                    </div>
+                    
+                    <div class="task-info">
+                        <span><i class="fa-regular fa-calendar-check"></i> Lần cuối: <b>${displayDate}</b></span>
+                        <span><i class="fa-solid fa-rotate"></i> Chu kỳ: <b>${task.cycle} ngày</b></span>
+                    </div>
+
+                    <div class="status-badge ${statusClass}">
+                        ${statusIcon} ${statusText}
+                    </div>
+
+                    <div class="progress-container" title="${progressPercent.toFixed(0)}%">
+                        <div class="progress-bar" style="width: ${progressPercent}%; background-color: ${progressColor};"></div>
+                    </div>
+
+                    <button class="btn-done" onclick="resetTask('${task.id}')">
+                        <i class="fa-solid fa-check-circle"></i> Vừa Làm Xong! (Reset)
+                    </button>
+                `;
+                tasksGrid.appendChild(card);
+            });
+        }
+
+        // --- 3. CÁC HÀM XỬ LÝ SỰ KIỆN (CRUD) ---
+        
+        // Lưu dữ liệu vào Local Storage
+        function saveToStorage() {
+            localStorage.setItem('routineTasks', JSON.stringify(tasks));
+        }
+
+        // Thêm hoặc Cập nhật công việc
+        form.addEventListener('submit', function(e) {
+            e.preventDefault(); // Ngăn load lại trang
+            
+            const idInput = document.getElementById('taskId').value;
+            const nameInput = document.getElementById('taskName').value.trim();
+            const lastDoneInput = document.getElementById('lastDone').value;
+            const cycleInput = parseInt(document.getElementById('cycleDays').value);
+
+            if (idInput) {
+                // Chế độ Cập nhật (Edit)
+                const index = tasks.findIndex(t => t.id === idInput);
+                if (index !== -1) {
+                    tasks[index] = { ...tasks[index], name: nameInput, lastDone: lastDoneInput, cycle: cycleInput };
+                }
+                submitBtn.innerHTML = '<i class="fa-solid fa-plus"></i> Thêm';
+            } else {
+                // Chế độ Thêm mới (Create)
+                const newTask = {
+                    id: Date.now().toString(), // Tạo ID duy nhất bằng timestamp
+                    name: nameInput,
+                    lastDone: lastDoneInput,
+                    cycle: cycleInput
+                };
+                tasks.push(newTask);
+            }
+
+            saveToStorage();
+            renderTasks();
+            form.reset();
+            document.getElementById('taskId').value = '';
+            document.getElementById('lastDone').value = getTodayString(); // Đặt lại ngày mặc định
+        });
+
+        // Xóa công việc
+        window.deleteTask = function(id) {
+            if(confirm('Chủ Nhân có chắc chắn muốn xóa lịch trình này?')) {
+                tasks = tasks.filter(t => t.id !== id);
+                saveToStorage();
+                renderTasks();
+            }
+        };
+
+        // Đưa dữ liệu lên Form để Sửa
+        window.editTask = function(id) {
+            const task = tasks.find(t => t.id === id);
+            if(task) {
+                document.getElementById('taskId').value = task.id;
+                document.getElementById('taskName').value = task.name;
+                document.getElementById('lastDone').value = task.lastDone;
+                document.getElementById('cycleDays').value = task.cycle;
+                
+                submitBtn.innerHTML = '<i class="fa-solid fa-floppy-disk"></i> Lưu Thay Đổi';
+                // Cuộn mượt lên khu vực form
+                form.scrollIntoView({ behavior: 'smooth' });
+            }
+        };
+
+        // Xác nhận "Đã làm xong" - Reset lại chu kỳ về ngày hôm nay
+        window.resetTask = function(id) {
+            const index = tasks.findIndex(t => t.id === id);
+            if (index !== -1) {
+                tasks[index].lastDone = getTodayString();
+                saveToStorage();
+                renderTasks();
+            }
+        };
+
+        // Khởi chạy Render lần đầu tiên khi mở trang
+        renderTasks();
+
+    </script>
+</body>
+</html>
